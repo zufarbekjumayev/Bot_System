@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Javoblarni tekshirish</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="min-h-screen bg-slate-100 flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-md">
+      <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+        <div class="px-4 sm:px-6 pt-6 sm:pt-8 pb-3 sm:pb-4">
+          <h1 class="text-xl sm:text-2xl font-semibold text-slate-900">
+            Javoblarni tekshirish
+          </h1>
+          
+        </div>
+
+   
+        <div class="px-4 sm:px-6 pb-4">
+          <div class="max-h-[68vh] overflow-y-auto pr-1.5 sm:pr-2">
+            <div id="mcqList" class="space-y-2.5 sm:space-y-3"></div>
+
+            <div class="my-5 sm:my-6 border-t border-slate-200"></div>
+
+            <div class="mb-2.5 sm:mb-3">
+              <h2 class="text-base sm:text-lg font-semibold text-slate-900">
+                Yozma savollar
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500">
+                Har bir savolda (a) va (b) javob bor.
+              </p>
+            </div>
+
+            <div id="writtenList" class="space-y-3 sm:space-y-4"></div>
+
+            <div class="h-2"></div>
+          </div>
+        </div>
+
+        <div class="px-4 sm:px-6 py-4 border-t border-slate-200 bg-white">
+          <button
+            id="submitBtn"
+            class="w-full rounded-2xl bg-slate-900 text-white font-semibold py-3
+                   hover:bg-slate-800 active:scale-[0.99] transition"
+          >
+            Yuborish
+          </button>
+          
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const mcqList = document.getElementById("mcqList");
+      const writtenList = document.getElementById("writtenList");
+      const submitBtn = document.getElementById("submitBtn");
+
+   
+      const baseBtn =
+        "w-9 h-9 sm:w-11 sm:h-11 rounded-xl border border-slate-200 bg-white " +
+        "text-slate-800 text-sm sm:text-base font-semibold shadow-sm " +
+        "hover:bg-slate-50 active:scale-[0.98] transition";
+
+      const selectedBtn =
+        "w-9 h-9 sm:w-11 sm:h-11 rounded-xl border border-slate-900 bg-slate-900 " +
+        "text-white text-sm sm:text-base font-semibold shadow-sm " +
+        "hover:bg-slate-800 active:scale-[0.98] transition";
+
+      
+      function renderMcqRow(qNum, letters) {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 sm:gap-3";
+        row.dataset.q = String(qNum);
+        row.dataset.answer = ""; 
+
+        const left = document.createElement("div");
+        left.className = "w-9 sm:w-10 text-slate-700 text-sm sm:text-base font-medium";
+        left.textContent = qNum + ".";
+
+        const right = document.createElement("div");
+        right.className = "flex flex-wrap gap-2 sm:gap-3 justify-end";
+
+        let selected = null;
+
+        letters.forEach((ch) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = ch;
+          btn.className = baseBtn;
+
+          btn.addEventListener("click", () => {
+            if (selected === btn) return; 
+            if (selected) selected.className = baseBtn;
+
+            btn.className = selectedBtn;
+            selected = btn;
+
+            row.dataset.answer = ch;
+          });
+
+          right.appendChild(btn);
+        });
+
+        row.appendChild(left);
+        row.appendChild(right);
+        return row;
+      }
+
+      for (let i = 1; i <= 32; i++) mcqList.appendChild(renderMcqRow(i, ["A", "B", "C", "D"]));
+      for (let i = 33; i <= 35; i++) mcqList.appendChild(renderMcqRow(i, ["A", "B", "C", "D", "E", "F"]));
+
+
+      function renderWrittenRow(qNum) {
+        const wrap = document.createElement("div");
+        wrap.className =
+          "rounded-2xl border border-slate-200 bg-slate-50/40 p-3 sm:p-4";
+        wrap.dataset.q = String(qNum);
+        wrap.dataset.a = "";
+        wrap.dataset.b = "";
+
+        const head = document.createElement("div");
+        head.className = "flex items-center justify-between gap-3";
+
+        const title = document.createElement("div");
+        title.className = "text-slate-800 text-sm sm:text-base font-semibold";
+        title.textContent = qNum + "-savol";
+
+        const hint = document.createElement("div");
+        hint.className = "text-[11px] sm:text-xs text-slate-500";
+        hint.textContent = "(a) va (b)";
+
+        head.appendChild(title);
+        head.appendChild(hint);
+
+        const grid = document.createElement("div");
+        grid.className = "mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3";
+
+        const makeField = (suffix) => {
+          const box = document.createElement("div");
+          box.className = "space-y-1";
+
+          const label = document.createElement("label");
+          label.className = "block text-[11px] sm:text-xs font-medium text-slate-600";
+          label.textContent = suffix;
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.placeholder = "Javob...";
+          input.className =
+            "w-full rounded-xl border border-slate-200 bg-white px-3 py-2 " +
+            "text-slate-900 text-sm sm:text-base placeholder:text-slate-400 " +
+            "outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200";
+
+          input.addEventListener("input", () => {
+            if (suffix === "(a)") wrap.dataset.a = input.value;
+            if (suffix === "(b)") wrap.dataset.b = input.value;
+          });
+
+          box.appendChild(label);
+          box.appendChild(input);
+          return box;
+        };
+
+        grid.appendChild(makeField("(a)"));
+        grid.appendChild(makeField("(b)"));
+
+        wrap.appendChild(head);
+        wrap.appendChild(grid);
+        return wrap;
+      }
+
+      for (let i = 36; i <= 45; i++) writtenList.appendChild(renderWrittenRow(i));
+
+      
+      function collectAnswers() {
+        const mcq = [...mcqList.children].map((row) => {
+          const q = Number(row.dataset.q);
+          const ans = row.dataset.answer ? row.dataset.answer : null;
+          return { q, answer: ans };
+        });
+
+        const written = [...writtenList.children].map((wrap) => {
+          const q = Number(wrap.dataset.q);
+          return { q, a: wrap.dataset.a || "", b: wrap.dataset.b || "" };
+        });
+
+        return { mcq, written };
+      }
+
+      submitBtn.addEventListener("click", () => {
+        const data = collectAnswers();
+        //console.log("SUBMIT DATA:", data);
+
+        
+        console.log("JSON:", JSON.stringify(data, null, 2));
+        
+      
+      });
+    </script>
+  </body>
+</html>
